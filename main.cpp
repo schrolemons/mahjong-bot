@@ -410,45 +410,29 @@ void FindBest()
     if(pack.empty()) //判断是否可能有特殊牌型
     {
         int DuiZi=0,YaoJiu=0;
+        vector<card> singles;
         for(int i=0;i<5;i++)
         {
             for(int j=1;j<=maxn[i];j++)
             {
                 DuiZi+=hand[i][j]/2;
+                if(hand[i][j]==1)
+                    singles.emplace_back(i,j);
                 if(hand[i][j]&&(i>2||j==1||j==9))
                     YaoJiu++;
             }
         }
-        if(DuiZi>=5) //七对
+        // 每张单牌只能补成一对，刻子中的第三张不能再配成另一对。
+        if(DuiZi>=5 && DuiZi+static_cast<int>(singles.size())>=7) //七对
         {
-            int nowuse=0;
-            vector<card> wating;
             for(int i=0;i<5;i++)
             {
                 for(int j=1;j<=maxn[i];j++)
-                {
-                    if(hand[i][j]==4)
-                    {
-                        GO[i][j]=AimCard[i][j]=4;
-                        nowuse+=4;
-                    }
-                    else if(hand[i][j]>=2)
-                    {
-                        GO[i][j]=AimCard[i][j]=2;
-                        nowuse+=2;
-                    }
-                    else if(hand[i][j]==1)
-                    {
-                        wating.emplace_back(i,j);
-                        GO[i][j]=AimCard[i][j]=0;
-                    }
-                    else
-                        GO[i][j]=AimCard[i][j]=0;
-                }
+                    GO[i][j]=AimCard[i][j]=2*(hand[i][j]/2);
             }
-            sort(wating.begin(),wating.end(), cmp);
-            for(int i=0;i<14-nowuse;i+=2)
-                GO[wating[i].kind][wating[i].num]=AimCard[wating[i].kind][wating[i].num]=2;
+            sort(singles.begin(),singles.end(),cmp);
+            for(int i=0;i<7-DuiZi;++i)
+                GO[singles[i].kind][singles[i].num]=AimCard[singles[i].kind][singles[i].num]=2;
             maxvalue=getss();
         }
         else if(YaoJiu>=10) //十三幺
@@ -477,6 +461,8 @@ void FindBest()
     for (int i = 0; i < 5; i++)
         for (int j = 1; j <= maxn[i]; j++)
             lastbest[i][j]=GO[i][j];
+    // 普通牌型从空目标开始，避免把特殊牌型的候选牌重复计入。
+    memset(AimCard, 0, sizeof AimCard);
     // 枚举将牌
     int need =(hand[0][0]+hand[1][0]+hand[2][0]+hand[3][0]+hand[4][0]) / 3;  // 假定面子都为3张
     for (int i = 0; i < 5; i++)

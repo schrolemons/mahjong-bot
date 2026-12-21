@@ -31,6 +31,16 @@ class Replay(unittest.TestCase):
         hand = 'W1 W1 W1 W9 T1 T4 T7 T9 B1 B4 B7 F1 J1'
         self.assertEqual(replay(hand, '2 W1'), ['GANG W1'])
 
+    def test_seven_pairs_candidates(self):
+        # Three triplets leave only one single. Two triplets leave exactly two.
+        for hand in ('J1 J1 W1 W1 W1 T2 T2 T2 B5 B5 B5 F2 F2',
+                     'J1 J1 W1 W1 W1 T2 T2 T2 B5 B5 F2 F2 W7'):
+            with self.subTest(hand=hand):
+                response, = replay(hand, '2 B9')
+                action, tile = response.split()
+                self.assertEqual(action, 'PLAY')
+                self.assertIn(tile, hand.split() + ['B9'])
+
     def test_winning_draw(self):
         hand = 'W1 W1 W2 W2 W3 W3 W4 W4 W5 W5 W6 W6 W7'
         self.assertEqual(replay(hand, '2 W7'), ['HU'])

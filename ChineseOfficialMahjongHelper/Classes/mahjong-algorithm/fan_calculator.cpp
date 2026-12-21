@@ -2108,14 +2108,14 @@ int calculate_fan(const calculate_param_t *calculate_param, fan_table_t *fan_tab
         }
     }
 
+    // selected_fan_table 在划分结束后仍要读取被选中的番表。
+    fan_table_t fan_tables[MAX_DIVISION_CNT] = { { 0 } };
     // 无法构成特殊和型或者为七对
     // 七对也要按基本和型划分，因为极端情况下，基本和型的番会超过七对的番
     if (selected_fan_table == nullptr || special_fan_table[SEVEN_PAIRS] == 1) {
         // 划分
         division_result_t result;
         if (divide_win_hand(standing_tiles, hand_tiles->fixed_packs, fixed_cnt, &result)) {
-            fan_table_t fan_tables[MAX_DIVISION_CNT] = { { 0 } };
-
             // 遍历各种划分方式，分别算番，找出最大的番的划分方式
             for (intptr_t i = 0; i < result.count; ++i) {
 #if 0  // Debug
