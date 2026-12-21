@@ -115,13 +115,13 @@ int main()
     while(true)
     {
         threshold = 0.95 * (double)CLOCKS_PER_SEC;
-        cin>>num;
+        if (!(cin >> num)) break;
         start_time = clock();
         if(num==2)
             MoPai();
         else
         {
-            cin>>nowid>>op;
+            if (!(cin >> nowid >> op)) break;
             if(chiflag)
             {
                 if(op=="PENG"||op=="GANG")
@@ -683,19 +683,22 @@ void MoPai()
             hand[tmp2.kind][tmp2.num]-=4;
             hand[tmp2.kind][0]-=4;
             down[tmp2.kind][tmp2.num]+=4;
-            hand[tmp2.kind][0]+=4;
+            down[tmp2.kind][0]+=4;
+            return;
         }
         else if(down[tmp2.kind][tmp2.num] == 3)
         {
             for(auto & i : pack)
             {
-                if(i.second.first==tmp)
+                if(i.first=="PENG" && i.second.first==tmp)
                 {
                     i.first="GANG";
                     cout<<"BUGANG"<<' '<<tmp<<endl;
                     hand[tmp2.kind][tmp2.num]--;
+                    hand[tmp2.kind][0]--;
                     down[tmp2.kind][tmp2.num]++;
-                    break;
+                    down[tmp2.kind][0]++;
+                    return;
                 }
             }
         }
